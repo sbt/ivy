@@ -152,7 +152,9 @@ public class HttpClientHandler extends AbstractURLHandler {
                 method = doGet(url, timeout);
             }
             if (checkStatusCode(url, method)) {
-                String contentType = method.getResponseHeader("content-type").getValue();
+                Header contentTypeHeader = method.getResponseHeader("content-type");
+                String contentType = contentTypeHeader == null ? null
+                        : contentTypeHeader.getValue();
                 String bodyCharset = BasicURLHandler.getCharSetFromContentType(contentType);
                 return new URLInfo(true, getResponseContentLength(method), getLastModified(method), bodyCharset);
             }
