@@ -26,6 +26,7 @@ import java.util.Properties;
 
 import org.apache.ivy.Ivy;
 import org.apache.ivy.core.settings.IvySettings;
+import org.apache.ivy.util.url.URLHandlerRegistry;
 import org.apache.tools.ant.BuildException;
 
 /**
@@ -94,7 +95,7 @@ public class IvyVar extends IvyTask {
                 if (getFile() != null) {
                     is = new FileInputStream(getFile());
                 } else if (getUrl() != null) {
-                    is = new URL(getUrl()).openStream();
+                    is = URLHandlerRegistry.getDefault().openStream(new URL(getUrl()));
                 } else {
                     throw new BuildException("specify either name or file or url to ivy var task");
                 }

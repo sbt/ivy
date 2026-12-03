@@ -60,6 +60,7 @@ import org.apache.ivy.util.DateUtil;
 import org.apache.ivy.util.Message;
 import org.apache.ivy.util.XMLHelper;
 import org.apache.ivy.util.extendable.ExtendableItemHelper;
+import org.apache.ivy.util.url.URLHandlerRegistry;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -108,7 +109,7 @@ public final class XmlModuleDescriptorUpdater {
 
     public static void update(URL srcURL, OutputStream destFile, UpdateOptions options) 
             throws IOException, SAXException {
-        InputStream in = srcURL.openStream();
+        InputStream in = URLHandlerRegistry.getDefault().openStream(srcURL);
         try {
             update(srcURL, in, destFile, options);
         } finally {

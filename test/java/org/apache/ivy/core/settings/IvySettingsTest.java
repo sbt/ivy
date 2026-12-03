@@ -19,11 +19,14 @@ package org.apache.ivy.core.settings;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 
 import junit.framework.TestCase;
 
 import org.apache.ivy.Ivy;
 import org.apache.ivy.plugins.resolver.DependencyResolver;
+import org.apache.ivy.util.url.IvyUserAgent;
+import org.apache.ivy.util.url.UserAgentRecordingServer;
 
 public class IvySettingsTest extends TestCase {
 
@@ -44,5 +47,21 @@ public class IvySettingsTest extends TestCase {
         assertNotSame("default resolver has changed", defaultResolver, newDefault);
         assertEquals("resolver changed successfully", "public", newDefault.getName());
     }
-    
+
+    public void testLoadPropertiesFromURLSendsUserAgent() throws Exception {
+        UserAgentRecordingServer server = new UserAgentRecordingServer(
+                "mytest=myvalue\n".getBytes("ISO-8859-1"));
+        try {
+            IvySettings settings = new IvySettings();
+            settings.loadProperties(server.url("/ivy.properties"));
+            assertEquals("myvalue", settings.getVariable("mytest"));
+
+            List requests = server.getRequests();
+            assertEquals(requests.toString(), 1, requests.size());
+            assertEquals(IvyUserAgent.get(),
+                ((UserAgentRecordingServer.Request) requests.get(0)).userAgent);
+        } finally {
+            server.stop();
+        }
+    }
 }

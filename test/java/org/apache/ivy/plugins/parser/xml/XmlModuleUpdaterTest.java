@@ -46,6 +46,8 @@ import org.apache.ivy.plugins.repository.BasicResource;
 import org.apache.ivy.util.FileUtil;
 import org.xml.sax.SAXParseException;
 import org.apache.ivy.util.XMLHelper;
+import org.apache.ivy.util.url.IvyUserAgent;
+import org.apache.ivy.util.url.UserAgentRecordingServer;
 
 public class XmlModuleUpdaterTest extends TestCase {
     Properties p = (Properties) System.getProperties().clone();
@@ -115,6 +117,29 @@ public class XmlModuleUpdaterTest extends TestCase {
         DependencyDescriptor[] dependencies = updatedMd.getDependencies();
         assertNotNull(dependencies);
         assertEquals(3, dependencies.length);
+    }
+
+    public void testUpdateFromRemoteURLSendsUserAgent() throws Exception {
+        UserAgentRecordingServer server = new UserAgentRecordingServer(FileUtil.readEntirely(
+            new File("test/java/org/apache/ivy/plugins/parser/xml/test-with-comments.xml"))
+                .getBytes("UTF-8"));
+        try {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            XmlModuleDescriptorUpdater.update(server.url("/ivy.xml"), buffer,
+                getUpdateOptions("release", "mynewrev"));
+
+            ModuleDescriptor updatedMd = XmlModuleDescriptorParser.getInstance().parseDescriptor(
+                new IvySettings(), new ByteArrayInputStream(buffer.toByteArray()),
+                new BasicResource("test", false, 0, 0, false), true);
+            assertEquals(3, updatedMd.getDependencies().length);
+
+            List requests = server.getRequests();
+            assertEquals(requests.toString(), 1, requests.size());
+            assertEquals(IvyUserAgent.get(),
+                ((UserAgentRecordingServer.Request) requests.get(0)).userAgent);
+        } finally {
+            server.stop();
+        }
     }
 
     public void testVariableReplacement() throws Exception {
