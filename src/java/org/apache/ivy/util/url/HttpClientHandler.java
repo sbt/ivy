@@ -48,7 +48,6 @@ import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.httpclient.params.HttpMethodParams;
-import org.apache.ivy.Ivy;
 import org.apache.ivy.util.CopyProgressListener;
 import org.apache.ivy.util.FileUtil;
 import org.apache.ivy.util.HostUtil;
@@ -294,14 +293,13 @@ public class HttpClientHandler extends AbstractURLHandler {
                 }
             }
 
-            // user-agent
-            httpClient.getParams().setParameter(HttpMethodParams.USER_AGENT,
-                "Apache Ivy/" + Ivy.getIvyVersion());
-
             // authentication
-            httpClient.getParams().setParameter(CredentialsProvider.PROVIDER, 
-                new IvyCredentialsProvider()); 
+            httpClient.getParams().setParameter(CredentialsProvider.PROVIDER,
+                new IvyCredentialsProvider());
         }
+
+        // user-agent: refreshed on each use, as the client is shared and the value may change
+        httpClient.getParams().setParameter(HttpMethodParams.USER_AGENT, IvyUserAgent.get());
 
         return httpClient;
     }
