@@ -544,7 +544,7 @@ public class IvySettings implements SortEngineSettings, PublishEngineSettings, P
     }
 
     public void loadProperties(URL url, boolean overwrite) throws IOException {
-        loadProperties(url.openStream(), overwrite);
+        loadProperties(URLHandlerRegistry.getDefault().openStream(url), overwrite);
     }
 
     public void loadProperties(File file) throws IOException {

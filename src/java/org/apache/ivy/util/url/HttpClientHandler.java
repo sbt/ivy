@@ -48,7 +48,6 @@ import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.httpclient.params.HttpMethodParams;
-import org.apache.ivy.Ivy;
 import org.apache.ivy.util.CopyProgressListener;
 import org.apache.ivy.util.FileUtil;
 import org.apache.ivy.util.HostUtil;
@@ -153,7 +152,9 @@ public class HttpClientHandler extends AbstractURLHandler {
                 method = doGet(url, timeout);
             }
             if (checkStatusCode(url, method)) {
-                String contentType = method.getResponseHeader("content-type").getValue();
+                Header contentTypeHeader = method.getResponseHeader("content-type");
+                String contentType = contentTypeHeader == null ? null
+                        : contentTypeHeader.getValue();
                 String bodyCharset = BasicURLHandler.getCharSetFromContentType(contentType);
                 return new URLInfo(true, getResponseContentLength(method), getLastModified(method), bodyCharset);
             }
@@ -294,14 +295,13 @@ public class HttpClientHandler extends AbstractURLHandler {
                 }
             }
 
-            // user-agent
-            httpClient.getParams().setParameter(HttpMethodParams.USER_AGENT,
-                "Apache Ivy/" + Ivy.getIvyVersion());
-
             // authentication
-            httpClient.getParams().setParameter(CredentialsProvider.PROVIDER, 
-                new IvyCredentialsProvider()); 
+            httpClient.getParams().setParameter(CredentialsProvider.PROVIDER,
+                new IvyCredentialsProvider());
         }
+
+        // user-agent: refreshed on each use, as the client is shared and the value may change
+        httpClient.getParams().setParameter(HttpMethodParams.USER_AGENT, IvyUserAgent.get());
 
         return httpClient;
     }

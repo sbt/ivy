@@ -18,10 +18,17 @@
 package org.apache.ivy.util.url;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
 import java.net.URL;
 
 import org.apache.ivy.util.FileUtil;
 import org.apache.ivy.util.url.URLHandler.URLInfo;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
 
 import junit.framework.TestCase;
 
@@ -59,6 +66,44 @@ public class HttpclientURLHandlerTest extends TestCase {
         assertEquals(URLHandler.UNAVAILABLE, info);
     }
     
+    public void testGetURLInfoWithoutContentType() throws Exception {
+        final byte[] body = "content".getBytes("ISO-8859-1");
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", new HttpHandler() {
+            public void handle(HttpExchange exchange) throws IOException {
+                // deliberately no Content-Type header
+                if ("HEAD".equals(exchange.getRequestMethod())) {
+                    exchange.getResponseHeaders().set("Content-Length",
+                        String.valueOf(body.length));
+                    exchange.sendResponseHeaders(200, -1);
+                } else {
+                    exchange.sendResponseHeaders(200, body.length);
+                    OutputStream out = exchange.getResponseBody();
+                    out.write(body);
+                    out.close();
+                }
+                exchange.close();
+            }
+        });
+        server.start();
+        try {
+            URL url = new URL("http", "127.0.0.1", server.getAddress().getPort(), "/file");
+            handler.setRequestMethod(URLHandler.REQUEST_METHOD_HEAD);
+            URLInfo info = handler.getURLInfo(url);
+            assertTrue(info.isReachable());
+            assertEquals("ISO-8859-1", info.getBodyCharset());
+
+            handler.setRequestMethod(URLHandler.REQUEST_METHOD_GET);
+            info = handler.getURLInfo(url);
+            assertTrue(info.isReachable());
+            assertEquals(body.length, info.getContentLength());
+            assertEquals("ISO-8859-1", info.getBodyCharset());
+        } finally {
+            handler.setRequestMethod(URLHandler.REQUEST_METHOD_HEAD);
+            server.stop(0);
+        }
+    }
+
     private void assertDownloadOK(URL url, File file) throws Exception {
         handler.download(url, file, null);
         assertTrue(file.exists());        

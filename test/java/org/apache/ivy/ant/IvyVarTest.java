@@ -20,6 +20,8 @@ package org.apache.ivy.ant;
 import junit.framework.TestCase;
 
 import org.apache.ivy.Ivy;
+import org.apache.ivy.util.url.IvyUserAgent;
+import org.apache.ivy.util.url.UserAgentRecordingServer;
 import org.apache.tools.ant.Project;
 
 public class IvyVarTest extends TestCase {
@@ -67,5 +69,22 @@ public class IvyVarTest extends TestCase {
         assertNotNull(ivy);
         assertEquals("myvalue1", ivy.getVariable("myprefix.mytest1"));
         assertEquals("myvalue2", ivy.getVariable("myprefix.mytest2"));
+    }
+
+    public void testRemoteURLSendsUserAgent() throws Exception {
+        UserAgentRecordingServer server = new UserAgentRecordingServer(
+                "mytest1=myvalue1\n".getBytes("ISO-8859-1"));
+        try {
+            IvyVar task = new IvyVar();
+            task.setProject(new Project());
+            task.setUrl(server.url("/vartest.properties").toExternalForm());
+            task.execute();
+            assertEquals("myvalue1", task.getIvyInstance().getVariable("mytest1"));
+
+            assertEquals(server.getRequests().toString(), 1, server.getRequests().size());
+            assertEquals(IvyUserAgent.get(), server.getRequests().get(0).userAgent);
+        } finally {
+            server.stop();
+        }
     }
 }

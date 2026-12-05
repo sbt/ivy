@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.net.URLDecoder;
 
-import org.apache.ivy.Ivy;
 import org.apache.ivy.util.CopyProgressListener;
 import org.apache.ivy.util.FileUtil;
 import org.apache.ivy.util.Message;
@@ -68,7 +67,7 @@ public class BasicURLHandler extends AbstractURLHandler {
         try {
             url = normalizeToURL(url);
             con = url.openConnection();
-            con.setRequestProperty("User-Agent", "Apache Ivy/" + Ivy.getIvyVersion());
+            con.setRequestProperty("User-Agent", IvyUserAgent.get());
             if (con instanceof HttpURLConnection) {
                 HttpURLConnection httpCon = (HttpURLConnection) con;
                 if (getRequestMethod() == URLHandler.REQUEST_METHOD_HEAD) {
@@ -162,7 +161,7 @@ public class BasicURLHandler extends AbstractURLHandler {
         try {
             url = normalizeToURL(url);
             conn = url.openConnection();
-            conn.setRequestProperty("User-Agent", "Apache Ivy/" + Ivy.getIvyVersion());
+            conn.setRequestProperty("User-Agent", IvyUserAgent.get());
             conn.setRequestProperty("Accept-Encoding", "gzip,deflate");
             conn.setRequestProperty("Accept", "application/octet-stream, application/json, application/xml, */*");
             if (conn instanceof HttpURLConnection) {
@@ -198,7 +197,7 @@ public class BasicURLHandler extends AbstractURLHandler {
         try {
             src = normalizeToURL(src);
             srcConn = src.openConnection();
-            srcConn.setRequestProperty("User-Agent", "Apache Ivy/" + Ivy.getIvyVersion());
+            srcConn.setRequestProperty("User-Agent", IvyUserAgent.get());
             srcConn.setRequestProperty("Accept-Encoding", "gzip,deflate");
             srcConn.setRequestProperty("Accept", "application/octet-stream, application/json, application/xml, */*");
             if (srcConn instanceof HttpURLConnection) {
@@ -261,7 +260,7 @@ public class BasicURLHandler extends AbstractURLHandler {
             conn = (HttpURLConnection) dest.openConnection();
             conn.setDoOutput(true);
             conn.setRequestMethod("PUT");
-            conn.setRequestProperty("User-Agent", "Apache Ivy/" + Ivy.getIvyVersion());
+            conn.setRequestProperty("User-Agent", IvyUserAgent.get());
             conn.setRequestProperty("Accept", "application/octet-stream, application/json, application/xml, */*");
             conn.setRequestProperty("Content-type", "application/octet-stream");
             conn.setRequestProperty("Content-length", Long.toString(source.length()));
